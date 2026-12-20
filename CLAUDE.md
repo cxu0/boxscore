@@ -43,6 +43,10 @@ The owner (Cooper) is non-technical and learning — explain decisions in plain 
 - Universal links: app side done; needs Cooper's domain + Associated Domains (`docs/universal-links-setup.md`).
 - Specs: `docs/design-join-staff-links.md`.
 
+## Product board
+- Live PM board (Claude artifact): https://claude.ai/artifact/Vu1a2gYVGjevcgnBhrTeoR — slug `ea02e8d2-b6cc-43e3-886d-525149c7c1d8`, source `docs/pm-board.html`. Columns Backlog → In progress → Built → Validated, **max 3 per column**; a card is done only when Validated by real users. Unlimited Ideas list below.
+- Cards live in the artifact's db collection `cards` (fields: title, story, validate, tasks[{t,d}], status backlog|progress|built|validated|ideas, rank, updated). Read/update them with the artifact db tools; when work ships, move its card and tick tasks rather than editing the page.
+
 ## Working conventions
 - Commit after each working change with a descriptive message. Remote `origin` = github.com/cxu0/boxscore; push after committing (gh auth is set up on this Mac).
 - Don't fabricate data fields the schema doesn't have — say what's missing.

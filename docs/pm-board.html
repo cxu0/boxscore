@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxscore product board</title>
+<meta name="claude:search" content="A kanban product board for the Boxscore app with four columns: Backlog, In progress, Built and Validated, each capped at three cards. Each card is a user story with a 'validated when' test and a task checklist; cards move left and right, open to edit, and an Ideas list below holds everything not yet on the board. Styled in Boxscore's orange and condensed sports lettering. Also called a product roadmap, sprint board or WIP-limited task tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f1ec,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#f2f0eb);
+  --muted:light-dark(#6b6862,#a19d96);--line:light-dark(#e2ded6,#2c2b29);--col:light-dark(#e9e6df,#181818);
+  --orange:#ff5f1f;--hero:light-dark(#141414,#0a0a0a);
+  --c-backlog:light-dark(#77736c,#9b968e);--c-progress:#ff5f1f;--c-built:light-dark(#2563d9,#5b8ff0);--c-validated:light-dark(#178a4c,#3cc27c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.display{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{background:var(--hero);color:#f2f0eb;padding:28px 16px 22px}
+.wrap{max-width:1320px;margin:0 auto}
+header h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05}
+header h1 span{color:var(--orange)}
+header p{margin:6px 0 16px;color:#c9c5bd;max-width:62ch}
+.rules{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.rules li{border:1px solid #3a3835;border-radius:999px;padding:6px 12px;font-size:13px;color:#e6e2da}
+.rules b{color:var(--orange);font-weight:700}
+main{padding:20px 16px 48px}
+.status{color:var(--muted);font-size:14px;min-height:20px;margin:0 0 10px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(272px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.colm{scroll-snap-align:start;background:var(--col);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--cc)}
+.colhead{display:flex;align-items:center;gap:8px}
+.colhead h2{margin:0;font-size:26px;line-height:1;white-space:nowrap}
+.colhead .add,.moves .btn,.count{white-space:nowrap}
+.moves .btn{padding:0 6px}
+.count{font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--card);color:var(--muted)}
+.count.full{background:var(--cc);color:#fff}
+.colhead .add{margin-left:auto}
+.hint{font-size:13px;color:var(--muted);margin:-4px 0 0}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:18px 12px;color:var(--muted);font-size:13px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px;display:flex;flex-direction:column;gap:6px}
+.card .open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:8px}
+.card .open:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.card h3{margin:0;font-size:16px;line-height:1.3}
+.story{margin:0;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.val{margin:0;font-size:13px;border-left:3px solid var(--c-validated);padding-left:8px}
+.val b{display:block;font-size:12px;color:var(--c-validated)}
+.prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cc)}
+.moves{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.danger{color:#d93a2b}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{min-height:44px;padding:0 10px;font-size:13px}
+section.ideas{margin-top:28px;max-width:900px}
+.ideas h2{font-size:30px;margin:0 0 2px}
+.ideas>p{margin:0 0 12px;color:var(--muted)}
+.ideaform{display:flex;gap:8px;margin-bottom:10px}
+.ideaform input{flex:1;min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.idealist{list-style:none;padding:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.idealist li{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;border-top:1px solid var(--line)}
+.idealist li:first-child{border-top:0}
+.idealist .itext{flex:1;all:unset;flex:1;cursor:pointer;padding:10px 0;font-weight:500}
+.idealist .none{padding:14px;color:var(--muted)}
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{padding:20px;display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow:auto}
+dialog h2{margin:0;font-size:28px}
+label{font-weight:600;font-size:13px;display:flex;flex-direction:column;gap:4px}
+label small{font-weight:400;color:var(--muted)}
+dialog input[type=text],dialog textarea,dialog select{font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+textarea{resize:vertical;min-height:72px}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.tasks li{display:flex;align-items:center;gap:8px}
+.tasks input[type=checkbox]{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.tasks input[type=text]{flex:1;min-height:40px;padding:6px 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .grow{flex:1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hero);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(min-width:960px){.board{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Boxscore <span>product board</span></h1>
+    <p>Nothing is done until a real organizer or player shows it works. Move a card right only when it has earned it.</p>
+    <ul class="rules">
+      <li><b>3 max</b> per column</li>
+      <li>Done means <b>validated</b></li>
+      <li>As a ___, I want ___, so that ___</li>
+    </ul>
+  </div>
+</header>
+<main class="wrap">
+  <p class="status" id="status" role="status">Loading the board…</p>
+  <div class="board" id="board"></div>
+  <section class="ideas">
+    <h2>Ideas</h2>
+    <p>Everything not on the board yet. No limit here; an idea moves to Backlog only when a slot opens.</p>
+    <form class="ideaform" id="ideaForm">
+      <input id="ideaInput" type="text" placeholder="Add an idea…" aria-label="New idea" autocomplete="off">
+      <button class="btn primary" type="submit">Add</button>
+    </form>
+    <ul class="idealist" id="ideas"><li class="none">No ideas yet.</li></ul>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="edit" method="dialog">
+    <h2 id="dlgTitle">Edit card</h2>
+    <label>Title<input type="text" id="fTitle" required></label>
+    <label>User story <small>As a ___, I want ___, so that ___</small><textarea id="fStory"></textarea></label>
+    <label>Validated when <small>What a real user has to do or say for this to count</small><textarea id="fVal"></textarea></label>
+    <div>
+      <label for="fNewTask">Tasks</label>
+      <ul class="tasks" id="fTasks"></ul>
+      <div class="row" style="margin-top:6px">
+        <input type="text" id="fNewTask" class="grow" placeholder="Add a task" style="font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px">
+        <button class="btn" type="button" id="addTask">Add</button>
+      </div>
+    </div>
+    <label>Column<select id="fStatus"></select></label>
+    <div class="row">
+      <button class="btn danger" type="button" id="del">Delete</button>
+      <span class="grow"></span>
+      <button class="btn ghost" type="button" id="cancel">Cancel</button>
+      <button class="btn primary" type="submit" id="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="alert"></div>
+
+<script>
+{
+const COLS=[
+  {k:'backlog',n:'Backlog',hint:'Next up. Chosen from Ideas.'},
+  {k:'progress',n:'In progress',hint:'Being built or set up now.'},
+  {k:'built',n:'Built',hint:'Shipped, waiting for real users to prove it.'},
+  {k:'validated',n:'Validated',hint:'Real users showed it works. Done.'}];
+const LIMIT=3;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,cards=[],loaded=false,editing=null,draftTasks=[],confirmDel=false;
+
+const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)};
+const inCol=k=>cards.filter(c=>c.status===k).sort((a,b)=>(a.rank||0)-(b.rank||0));
+const full=k=>k!=='ideas'&&inCol(k).length>=LIMIT;
+const colName=k=>k==='ideas'?'Ideas':COLS.find(c=>c.k===k).n;
+
+function render(){
+  $('board').innerHTML=COLS.map((col,i)=>{
+    const list=inCol(col.k),n=list.length;
+    return `<section class="colm" style="--cc:var(--c-${col.k})" aria-label="${col.n}">
+      <div class="colhead"><h2>${col.n}</h2><span class="count${n>=LIMIT?' full':''}">${n}/${LIMIT}</span>
+        <button class="btn sm ghost add" data-add="${col.k}" ${n>=LIMIT||!loaded?'disabled':''} aria-label="Add card to ${col.n}">+ Add</button></div>
+      <p class="hint">${col.hint}</p>
+      ${n?list.map(c=>cardHTML(c,i)).join(''):'<div class="empty">Empty</div>'}
+    </section>`}).join('');
+  const ideas=inCol('ideas');
+  $('ideas').innerHTML=ideas.length?ideas.map(c=>`<li><button class="itext" data-open="${esc(c.id)}">${esc(c.title)}</button>
+    <button class="btn sm ghost" data-move="${esc(c.id)}" data-to="backlog">To backlog</button></li>`).join(''):'<li class="none">No ideas yet.</li>';
+}
+function cardHTML(c,i){
+  const t=Array.isArray(c.tasks)?c.tasks:[],done=t.filter(x=>x.d).length;
+  const prev=COLS[i-1],next=COLS[i+1];
+  return `<article class="card">
+    <button class="open" data-open="${esc(c.id)}">
+      <h3>${esc(c.title)}</h3>
+      ${c.story?`<p class="story">${esc(c.story)}</p>`:''}
+      ${c.validate?`<p class="val"><b>Validated when</b>${esc(c.validate)}</p>`:''}
+      ${t.length?`<span class="prog"><span class="bar"><i style="width:${Math.round(done/t.length*100)}%"></i></span>${done}/${t.length} tasks</span>`:''}
+    </button>
+    <div class="moves">
+      ${prev?`<button class="btn sm ghost" data-move="${esc(c.id)}" data-to="${prev.k}" aria-label="Move to ${prev.n}">← ${prev.n}</button>`:`<button class="btn sm ghost" data-move="${esc(c.id)}" data-to="ideas">← Ideas</button>`}
+      ${next?`<button class="btn sm ghost" data-move="${esc(c.id)}" data-to="${next.k}" aria-label="Move to ${next.n}">${next.n} →</button>`:'<span></span>'}
+    </div>
+  </article>`;
+}
+
+async function move(id,to){
+  const c=cards.find(x=>x.id===id); if(!c||c.status===to) return;
+  if(full(to)){toast(`${colName(to)} is full (3 max). Finish or move something out first.`);return}
+  try{await db.doc('cards/'+id).update({status:to,rank:Date.now(),updated:Date.now()})}
+  catch(e){toast(writeErr(e))}
+}
+const writeErr=e=>e?.code==='invalid_argument'?"You can view this board but not change it.":"Couldn't save. Try again.";
+
+function openEditor(id,status){
+  const c=id?cards.find(x=>x.id===id):null;
+  editing=c?c.id:null; confirmDel=false;
+  $('dlgTitle').textContent=c?'Edit card':'New card';
+  $('fTitle').value=c?.title||''; $('fStory').value=c?.story||''; $('fVal').value=c?.validate||'';
+  draftTasks=(Array.isArray(c?.tasks)?c.tasks:[]).map(x=>({t:String(x.t??''),d:!!x.d}));
+  const cur=c?.status||status||'backlog';
+  $('fStatus').innerHTML=[...COLS,{k:'ideas',n:'Ideas'}].map(o=>`<option value="${o.k}" ${o.k===cur?'selected':''}>${o.n}</option>`).join('');
+  $('del').hidden=!c; $('del').textContent='Delete';
+  drawTasks(); $('dlg').showModal(); $('fTitle').focus();
+}
+function drawTasks(){
+  $('fTasks').innerHTML=draftTasks.map((x,i)=>`<li><input type="checkbox" data-ti="${i}" ${x.d?'checked':''} aria-label="Done">
+    <input type="text" data-tt="${i}" value="${esc(x.t)}" aria-label="Task">
+    <button class="btn sm ghost" type="button" data-tr="${i}" aria-label="Remove task">✕</button></li>`).join('');
+}
+function addTask(){const v=$('fNewTask').value.trim(); if(!v) return; draftTasks.push({t:v,d:false}); $('fNewTask').value=''; drawTasks()}
+
+async function save(ev){
+  ev.preventDefault();
+  const title=$('fTitle').value.trim(); if(!title){$('fTitle').focus();return}
+  const status=$('fStatus').value, prev=editing?cards.find(x=>x.id===editing):null;
+  if(status!==prev?.status&&full(status)){toast(`${colName(status)} is full (3 max).`);return}
+  const body={title,story:$('fStory').value.trim(),validate:$('fVal').value.trim(),
+    tasks:draftTasks.filter(x=>x.t.trim()).map(x=>({t:x.t.trim(),d:x.d})),status,updated:Date.now()};
+  if(status!==prev?.status) body.rank=Date.now();
+  $('save').disabled=true;
+  try{
+    if(prev) await db.doc('cards/'+prev.id).update(body);
+    else await db.collection('cards').doc().set(body);
+    $('dlg').close();
+  }catch(e){toast(writeErr(e))}
+  $('save').disabled=false;
+}
+async function del(){
+  if(!editing) return;
+  if(!confirmDel){confirmDel=true;$('del').textContent='Tap again to delete';return}
+  try{await db.doc('cards/'+editing).delete();$('dlg').close()}catch(e){toast(writeErr(e))}
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.move) move(b.dataset.move,b.dataset.to);
+  else if(b.dataset.open) openEditor(b.dataset.open);
+  else if(b.dataset.add) openEditor(null,b.dataset.add);
+  else if(b.dataset.tr!==undefined){draftTasks.splice(+b.dataset.tr,1);drawTasks()}
+});
+$('fTasks').addEventListener('input',e=>{
+  const i=e.target.dataset.tt??e.target.dataset.ti; if(i===undefined) return;
+  if(e.target.type==='checkbox') draftTasks[+i].d=e.target.checked; else draftTasks[+i].t=e.target.value;
+});
+$('fTasks').addEventListener('change',e=>{if(e.target.dataset.ti!==undefined) draftTasks[+e.target.dataset.ti].d=e.target.checked});
+$('addTask').onclick=addTask;
+$('fNewTask').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTask()}});
+$('edit').addEventListener('submit',save);
+$('cancel').onclick=()=>$('dlg').close();
+$('del').onclick=del;
+$('ideaForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const v=$('ideaInput').value.trim(); if(!v||!db) return;
+  try{await db.collection('cards').doc().set({title:v,story:'',validate:'',tasks:[],status:'ideas',rank:Date.now(),updated:Date.now()});$('ideaInput').value=''}
+  catch(err){toast(writeErr(err))}
+});
+
+addEventListener('claude:export',e=>e.detail.setRows('#board',[...COLS,{k:'ideas',n:'Ideas'}].flatMap(col=>inCol(col.k).map(c=>({
+  Column:col.n,Title:c.title,Story:c.story||'','Validated when':c.validate||'',
+  Tasks:(c.tasks||[]).map(x=>(x.d?'[x] ':'[ ] ')+x.t).join('; ')})))));
+
+// Keep an open editor across page updates.
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({open:$('dlg').open,editing,status:$('fStatus').value,title:$('fTitle').value,story:$('fStory').value,val:$('fVal').value,tasks:draftTasks,idea:$('ideaInput').value}));
+let restore=null;
+const boot=d=>{restore=d||null; if(restore?.idea) $('ideaInput').value=restore.idea};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+function reopen(){
+  if(!restore?.open) return; const r=restore; restore=null;
+  openEditor(r.editing&&cards.some(c=>c.id===r.editing)?r.editing:null,r.status);
+  $('fTitle').value=r.title||'';$('fStory').value=r.story||'';$('fVal').value=r.val||'';
+  draftTasks=Array.isArray(r.tasks)?r.tasks:[];drawTasks();
+}
+
+render();
+(async()=>{
+  const timer=setTimeout(()=>{if(!loaded)$('status').textContent="Can't reach the board yet. It will appear when the connection comes back."},10000);
+  db=await window.claude?.use?.('db').catch(()=>null);
+  if(!db){clearTimeout(timer);$('status').textContent='Sign in to claude.ai to load the board.';return}
+  db.collection('cards').onSnapshot(snap=>{
+    cards=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);$('status').textContent=''}
+    render(); reopen();
+  },err=>{clearTimeout(timer);$('status').textContent=err?.code==='revoked'?'The board is no longer available here.':"Couldn't load the board."});
+})();
+}
+</script>
+</body>
+</html>
