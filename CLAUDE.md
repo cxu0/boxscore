@@ -44,8 +44,9 @@ The owner (Cooper) is non-technical and learning — explain decisions in plain 
 - Specs: `docs/design-join-staff-links.md`.
 
 ## Product board
-- Live PM board (Claude artifact): https://claude.ai/artifact/Vu1a2gYVGjevcgnBhrTeoR — slug `ea02e8d2-b6cc-43e3-886d-525149c7c1d8`, source `docs/pm-board.html`. Columns Backlog → In progress → Built → Validated, **max 3 per column**; a card is done only when Validated by real users. Unlimited Ideas list below.
-- Cards live in the artifact's db collection `cards` (fields: title, story, validate, tasks[{t,d}], status backlog|progress|built|validated|ideas, rank, updated). Read/update them with the artifact db tools; when work ships, move its card and tick tasks rather than editing the page.
+- Live PM board (Claude artifact): https://claude.ai/artifact/Vu1a2gYVGjevcgnBhrTeoR — slug `ea02e8d2-b6cc-43e3-886d-525149c7c1d8`, source `docs/pm-board.html`. Run Lean Startup style (Cooper's choice): every card is an experiment. Columns Backlog → In progress → Built → Validated, **max 3 per column**; a card reaches Validated only with an outcome (confirmed or disproved — disproved counts as learning), then is archived to "Learned". Unlimited Ideas list. Cards show **title only**; detail opens on tap (Cooper wants the UI minimal).
+- db `cards` docs: title, tests (value|growth|""), story, hypothesis, validate (success test), tasks[{t,d}], result, outcome (""|confirmed|disproved), learned, status (backlog|progress|built|validated|done|ideas), rank, updated. db `meta/lean`: value/growth hypotheses with Status (untested|testing|confirmed|disproved) and Evidence, nextCheck, lastDecision (pivot-or-persevere).
+- When work ships, update cards with the artifact db tools (move status, tick tasks) rather than editing the page.
 
 ## Working conventions
 - Commit after each working change with a descriptive message. Remote `origin` = github.com/cxu0/boxscore; push after committing (gh auth is set up on this Mac).
